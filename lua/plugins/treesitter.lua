@@ -1,7 +1,7 @@
 return {
   {
     "nvim-treesitter/nvim-treesitter-textobjects",
-    event = "VeryLazy",
+    event = "InsertEnter",
     dependencies = "nvim-treesitter/nvim-treesitter",
     build = ":TSUpdate",
     config = function()

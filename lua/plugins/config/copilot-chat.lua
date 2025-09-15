@@ -8,7 +8,7 @@ local actions = require("CopilotChat.actions")
 
 require("CopilotChat").setup({
   question_header = "## 󰞇 @thanhhoann 󰞇 ",
-  answer_header = "## 󰚩 Ngu Vãi Lồn 󰚩 ",
+  answer_header = "## 󰚩 ",
   error_header = "## Error ",
   system_prompt = "You are specialized in Next.js App Router, TypeScript, ShadcnUI, Tailwind CSS; avoids pages router. Has preloaded documentation of Next.js version 14 and ShadcnUI version 0.8.\n",
   prompts = {
@@ -49,7 +49,7 @@ require("CopilotChat").setup({
     },
     close = {
       normal = "q",
-      insert = "<leader>q",
+      insert = "<C-q>",
     },
     reset = {
       normal = "<C-r>",

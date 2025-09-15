@@ -2,7 +2,7 @@ return {
   -- wrap and unwrap functions
   {
     "Wansmer/treesj",
-    event = "VeryLazy",
+    event = "InsertEnter",
     keys = { "<leader>zz", "<space>j", "<space>s" },
     dependencies = { "nvim-treesitter/nvim-treesitter" },
     opts = {},
@@ -19,7 +19,7 @@ return {
   -- Auto insert next pair
   {
     "windwp/nvim-autopairs",
-    event = "VeryLazy",
+    event = "InsertEnter",
     config = true,
   },
 

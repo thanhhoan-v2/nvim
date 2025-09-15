@@ -1,4 +1,43 @@
 return {
+  { "catppuccin/nvim", name = "catppuccin", priority = 1000 },
+
+  {
+    "vague2k/huez.nvim",
+    -- if you want registry related features, uncomment this
+    import = "huez-manager.import",
+    branch = "stable",
+    event = "UIEnter",
+    config = function()
+      require("huez").setup({})
+    end,
+  },
+
+  {
+    "tiagovla/tokyodark.nvim",
+    opts = {
+      -- custom options here
+    },
+    config = function(_, opts)
+      require("tokyodark").setup({
+        transparent_background = true, -- set background to transparent
+        gamma = 1.00, -- adjust the brightness of the theme
+        styles = {
+          comments = { italic = true }, -- style for comments
+          keywords = { italic = true }, -- style for keywords
+          identifiers = { italic = true }, -- style for identifiers
+          functions = {}, -- style for functions
+          variables = {}, -- style for variables
+        },
+        custom_highlights = {} or function(highlights, palette)
+          return {}
+        end, -- extend highlights
+        custom_palette = {} or function(palette)
+          return {}
+        end, -- extend palette
+        terminal_colors = true, -- enable terminal colors
+      }) -- calling setup is optional
+    end,
+  },
   -- {
   --   "vague2k/huez.nvim",
   --   -- if you want registry related features, uncomment this
@@ -10,10 +49,10 @@ return {
   --   end,
   -- },
 
-  -- { "catppuccin/nvim", name = "catppuccin", priority = 1000 },
+  -- { "nyoom-engineering/oxocarbon.nvim" },
+
   -- { "navarasu/onedark.nvim", name = "onedark", priority = 1000 },
   -- { "scottmckendry/cyberdream.nvim", name = "cyberdream", priority = 1000 },
-
   -- {
   --   "oxfist/night-owl.nvim",
   --   lazy = false, -- make sure we load this during startup if it is your main colorscheme
@@ -27,41 +66,45 @@ return {
 
   -- { "folke/tokyonight.nvim", lazy = true },
 
-  { "tiagovla/tokyodark.nvim", lazy = true },
+  -- { "tiagovla/tokyodark.nvim", lazy = true },
 
   -- {
-  --   "2giosangmitom/nightfall.nvim",
-  --   lazy = true,
-  --   config = function()
-  --     require("nightfall").setup({
-  --       compile_path = vim.fn.stdpath("cache") .. "/nightfall",
-  --       transparent = false,
-  --       terminal_colors = true,
-  --       dim_inactive = false,
-  --       styles = {
-  --         comments = { italic = true },
-  --         keywords = { italic = true, bold = true },
-  --         types = { italic = true },
-  --         conditionals = { italic = true },
-  --         functions = { bold = true },
-  --         variables = {},
-  --         numbers = {},
-  --         constants = {},
-  --         operators = {},
-  --         strings = {},
-  --         booleans = {},
-  --         loops = {},
-  --       },
-  --       default_integrations = true,
-  --       integrations = {
-  --         lazy = { enabled = true },
-  --         telescope = { enabled = true, style = "borderless" },
-  --         illuminate = { enabled = true },
-  --         treesitter = { enabled = true, context = true },
-  --         lspconfig = { enabled = true },
-  --         flash = { enabled = true },
-  --       },
-  --     })
-  --   end,
+  --   "navarasu/onedark.nvim",
   -- },
+
+  {
+    "2giosangmitom/nightfall.nvim",
+    lazy = true,
+    config = function()
+      require("nightfall").setup({
+        compile_path = vim.fn.stdpath("cache") .. "/nightfall",
+        transparent = false,
+        terminal_colors = true,
+        dim_inactive = false,
+        styles = {
+          comments = { italic = true },
+          keywords = { italic = true, bold = true },
+          types = { italic = true },
+          conditionals = { italic = true },
+          functions = { bold = true },
+          variables = {},
+          numbers = {},
+          constants = {},
+          operators = {},
+          strings = {},
+          booleans = {},
+          loops = {},
+        },
+        default_integrations = true,
+        integrations = {
+          lazy = { enabled = true },
+          telescope = { enabled = true, style = "borderless" },
+          illuminate = { enabled = true },
+          treesitter = { enabled = true, context = true },
+          lspconfig = { enabled = true },
+          flash = { enabled = true },
+        },
+      })
+    end,
+  },
 }

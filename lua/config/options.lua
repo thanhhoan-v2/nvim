@@ -91,3 +91,9 @@ vim.g.autoformat = false
 vim.g.lazyvim_prettier_needs_config = true
 
 vim.opt.laststatus = 3
+
+-- vim.g.lazyvim_picker = "fzf"
+
+vim.g.lazyvim_picker = "telescope"
+
+

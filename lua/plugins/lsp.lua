@@ -1,10 +1,6 @@
 return {
   {
     "neovim/nvim-lspconfig",
-    event = "InsertEnter",
-    config = function()
-      require("plugins.config.lsp")
-    end,
     opts = {
       document_highlight = { enabled = false },
       diagnostics = {
@@ -37,6 +33,14 @@ return {
               },
             },
           },
+          eslint = {
+            -- enable = true,
+            -- packageManager = "npm",
+            -- codeActionOnSave = {
+            --   enable = true,
+            --   mode = "all",
+            -- },
+          },
         },
         -- not installing tsserver
         tsserver = {
@@ -48,10 +52,19 @@ return {
           -- disable tsserver
           return true
         end,
+        eslint = function()
+          require("lazyvim.util").lsp.on_attach(function(client)
+            if client.name == "eslint" then
+              client.server_capabilities.documentFormattingProvider = true
+            elseif client.name == "tsserver" then
+              client.server_capabilities.documentFormattingProvider = false
+            end
+          end)
+        end,
       },
     },
   },
 
   -- Add icons for completion items
-  { "onsails/lspkind.nvim", event = "VeryLazy" },
+  { "onsails/lspkind.nvim" },
 }

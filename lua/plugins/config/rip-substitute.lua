@@ -16,8 +16,6 @@ require("rip-substitute").setup({
     -- normal & visual mode
     confirm = "<CR>",
     abort = "q",
-    prevSubst = "<Up>",
-    nextSubst = "<Down>",
     openAtRegex101 = "R",
     insertModeConfirm = "<C-CR>", -- (except this one, obviously)
   },
@@ -33,5 +31,4 @@ require("rip-substitute").setup({
     -- adds `$n` to the `replace` line.
     autoCaptureGroups = false,
   },
-  notificationOnSuccess = true,
 })

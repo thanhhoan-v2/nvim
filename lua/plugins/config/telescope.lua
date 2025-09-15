@@ -1,11 +1,11 @@
 local open_with_trouble = require("trouble.sources.telescope").open
-local z_utils = require("telescope._extensions.zoxide.utils")
+local lst = require("telescope").extensions.luasnip
+local luasnip = require("luasnip")
 
 local telescope = require("telescope")
 local actions = require("telescope.actions")
 local config = require("telescope.config")
 local builtin = require("telescope.builtin")
-
 -- Clone the default Telescope configuration
 local vimgrep_arguments = { unpack(config.values.vimgrep_arguments) }
 
@@ -34,61 +34,82 @@ telescope.setup({
       n = { ["<c-t>"] = open_with_trouble },
     },
   },
-  pickers = {
-    find_files = { theme = "ivy", layout_config = { height = 0.4 } },
-    git_files = { theme = "ivy", layout_config = { height = 0.4 } },
-    live_grep = { theme = "ivy", layout_config = { height = 0.4 } },
-    buffers = { theme = "ivy", layout_config = { height = 0.4 } },
-    keymaps = { theme = "ivy", layout_config = { height = 0.4 } },
-    file_browser = { theme = "ivy", layout_config = { height = 0.4 } },
-    treesitter = { theme = "ivy", layout_config = { height = 0.4 } },
-    help_tags = { theme = "ivy", layout_config = { height = 0.5 } },
-    man_pages = {
-      sections = { "1", "2", "3" },
-      theme = "ivy",
-      layout_config = { height = 0.4 },
-    },
-  },
+  -- pickers = {
+  --   find_files = { theme = "ivy", layout_config = { height = 0.4 } },
+  --   oldfiles = { theme = "ivy", layout_config = { height = 0.6 } },
+  --   git_files = { theme = "ivy", layout_config = { height = 0.4 } },
+  --   live_grep = { theme = "ivy", layout_config = { height = 0.8 } },
+  --   current_buffer_fuzzy_find = { theme = "ivy", layout_config = { height = 0.8 } },
+  --   buffers = { theme = "ivy", layout_config = { height = 0.4 } },
+  --   keymaps = { theme = "ivy", layout_config = { height = 0.4 } },
+  --   file_browser = { theme = "ivy", layout_config = { height = 0.4 } },
+  --   treesitter = { theme = "ivy", layout_config = { height = 0.4 } },
+  --   help_tags = { theme = "ivy", layout_config = { height = 0.5 } },
+  --   frecency = { theme = "ivy", layout_config = { height = 0.5 } },
+  --   luasnip = { theme = "dropdown", layout_config = { height = 0.5 } },
+  --   man_pages = {
+  --     sections = { "1", "2", "3" },
+  --     theme = "ivy",
+  --     layout_config = { height = 0.4 },
+  --   },
+  -- },
   extensions = {
-    zoxide = {
-      prompt_title = "[ Zoxide List ]",
-
-      -- Zoxide list command with score
-      list_command = "zoxide query -ls",
+    luasnip = {
+      search = function(entry)
+        return lst.filter_null(entry.context.trigger)
+          .. " "
+          .. lst.filter_null(entry.context.name)
+          .. " "
+          .. entry.ft
+          .. " "
+          .. lst.filter_description(entry.context.name, entry.context.description)
+          .. lst.get_docstring(luasnip, entry.ft, entry.context)[1]
+      end,
+    },
+    undo = {
       mappings = {
-        default = {
-          action = function(selection)
-            vim.cmd.edit(selection.path)
-            builtin.find_files({ cwd = selection.path })
-          end,
-          after_action = function(selection)
-            print("Changed to " .. selection.path)
-          end,
+        i = {
+          ["<cr>"] = require("telescope-undo.actions").yank_additions,
+          ["<S-cr>"] = require("telescope-undo.actions").yank_deletions,
+          ["<C-cr>"] = require("telescope-undo.actions").restore,
+          -- alternative defaults, for users whose terminals do questionable things with modified <cr>
+          ["<C-y>"] = require("telescope-undo.actions").yank_deletions,
+          ["<C-r>"] = require("telescope-undo.actions").restore,
         },
-        ["<C-s>"] = { action = z_utils.create_basic_command("split") },
-        ["<C-v>"] = { action = z_utils.create_basic_command("vsplit") },
-        ["<C-e>"] = { action = z_utils.create_basic_command("edit") },
-        ["<C-b>"] = {
-          keepinsert = true,
-          action = function(selection)
-            builtin.file_browser({ cwd = selection.path })
-          end,
+        n = {
+          ["y"] = require("telescope-undo.actions").yank_additions,
+          ["Y"] = require("telescope-undo.actions").yank_deletions,
+          ["u"] = require("telescope-undo.actions").restore,
         },
-        ["<C-f>"] = {
-          keepinsert = true,
-          action = function(selection)
-            builtin.find_files({ cwd = selection.path })
-          end,
-        },
-        ["<C-t>"] = {
-          action = function(selection)
-            vim.cmd.tcd(selection.path)
-          end,
-        },
+      },
+    },
+    frecency = {
+      -- absoulute | shorten | filename_first
+      path_display = { "filename_first" },
+      auto_validate = false,
+      matcher = "fuzzy",
+      default_workspace = "CWD",
+      -- direction = "asc",
+      order = "timestamps",
+      -- show_scores = true,
+      -- workspace_scan_cmd = "rg -.g '!.git' --files`",
+      workspace_scan_cmd = "LUA",
+      ignore_patterns = {
+        "*/.git",
+        "*/.git/*",
+        "*/.DS_Store",
+        "*/node_modules",
+        "*/node_modules/*",
+        "*/tmp/*",
+        "term://*",
       },
     },
   },
 })
 
 telescope.load_extension("yank_history")
-telescope.load_extension("zoxide")
+telescope.load_extension("frecency")
+telescope.load_extension("tailiscope")
+telescope.load_extension("undo")
+telescope.load_extension("luasnip")
+telescope.load_extension("recent-files")

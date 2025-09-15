@@ -7,10 +7,16 @@ require("config.user_commands")
 require("config.auto_commands")
 require("config.functions")
 
-require("plugins.config.telescope")
+require("plugins.config.lsp")
 
-require("plugins.config.colorschemes.tokyodark")
-vim.cmd.colorscheme("tokyodark")
+require("plugins.config.telescope")
+require("plugins.config.lualine")
+
+require("plugins.config.blink")
+
+-- require("plugins.config.colorschemes.catppuccin")
+-- vim.cmd.colorscheme("tokyodark")
+vim.cmd.colorscheme("nightfall")
 
 vim.cmd("lua vim.loader.enable()")
 

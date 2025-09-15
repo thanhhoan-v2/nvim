@@ -1,31 +1,41 @@
--- Make all keymaps silent by default
+-- Mappings Helpers
 local key = vim.keymap.set
----@diagnostic disable-next-line: duplicate-set-field
-vim.keymap.set = function(mode, lhs, rhs, opts)
-  opts = opts or {}
-  opts.silent = opts.silent ~= false
-  return key(mode, lhs, rhs, opts)
-end
+-- stylua: ignore
+vim.keymap.set = function(mode, lhs, rhs, opts) opts = opts or {} opts.silent = opts.silent ~= false return key(mode, lhs, rhs, opts) end
+-- stylua: ignore
+local leader = function(key) return "<leader>" .. key end
+-- stylua: ignore
+local cmd = function(cmd) return "<Cmd>" .. cmd .. "<CR>" end
+-- stylua: ignore
+local ctrl = function(key) return "<C-" .. key .. ">" end
+
+-- Basic keymaps
+-- key("i", ctrl("h"), "<Left>")
+-- key("i", ctrl("j"), "<Down>")
+-- key("i", ctrl("k"), "<Up>")
+-- key("i", ctrl("l"), "<Right>")
+
+-- Replace neo-scroll
+key("n", "<C-k>", "10k")
+key("n", "<C-j>", "10j")
+key("n", "<C-l>", "10l")
+key("n", "<C-h>", "10h")
 
 -- Select all
-key("n", "<leader>a", "gg<S-v>G")
+key("n", leader("a"), "gg<S-v>G")
 
 -- Split window
 key("n", "ss", ":split<Return>")
 key("n", "sv", ":vsplit<Return>")
 
 -- quick quit
-key("n", "<leader>q", ":q!<CR>")
+key("n", leader("q"), ":q!<CR>")
 
 -- quick save
 key("n", "z", _G.custom_notify("<cmd>w<cr>", "  ", "info", "File status", "500", "   ", "compact"))
 
 -- quick format & save
-key(
-  { "n", "i" },
-  "zf",
-  _G.custom_notify("<cmd>LazyFormat<cr><cmd>:w<cr>", "󱡄 +  ", "info", "File status", "500", "   ", "compact")
-)
+key("n", "zf", "<cmd>Format<cr><cmd>:w<cr>")
 
 -- esc & saves ! simple !
 key("i", "<esc>", "<esc>:w<cr>")
@@ -37,18 +47,29 @@ key("v", "K", ":m '<-2<cr>gv=gv")
 -- lsp code action
 key("n", "ca", "<cmd>lua vim.lsp.buf.code_action()<cr>")
 
-key("n", "<leader>Q", [[:let @a = input("Edit macro:", @a)<CR>]])
+key("n", leader("Q"), [[:let @a = input("Edit macro:", @a)<CR>]])
 
 -- tmux
-key(
-  "n",
-  "<leader>m",
-  "<CMD>!tmux display-popup -w 130 -h 40 -E 'env TERM=wezterm nvim /Users/thanhhoann/core_machine/desktop/obsidian/TODOs.md'<CR>"
-)
+-- key(
+--   "n",
+--   "<leader>m",
+--   "<CMD>!tmux display-popup -w 130 -h 40 -E 'env TERM=wezterm nvim /Users/thanhhoann/core_machine/desktop/obsidian/TODOs.md'<CR>"
+-- )
+
+key("n", "K", cmd("lua vim.lsp.buf.hover()"))
 
 -------------
 -- PLUGINS --
 -------------
+
+key("n", "fg", function()
+  local frecency = require("telescope").extensions.frecency
+  require("telescope.builtin").live_grep({
+    search_dirs = frecency.query({}),
+  })
+end, { desc = "Live Grep Frecency" })
+------- yank history
+---key({ "n", "i" }, "zp", "<cmd>YankyRingHistory<cr>")
 
 -- neogit https://github.com/NeogitOrg/neogit
 key("n", "<leader>gg", ":Neogit<CR>")
@@ -69,22 +90,6 @@ key({ "n", "x" }, "<leader>fs", function()
   require("rip-substitute").sub()
 end)
 
--- yanky.nvim https://github.com/gbprod/yanky.nvim
-key("n", "]p", "<Plug>(YankyPutIndentAfterLinewise)")
-key("n", "[p", "<Plug>(YankyPutIndentBeforeLinewise)")
-key("n", "]P", "<Plug>(YankyPutIndentAfterLinewise)")
-key("n", "[P", "<Plug>(YankyPutIndentBeforeLinewise)")
-
-key("n", ">p", "<Plug>(YankyPutIndentAfterShiftRight)")
-key("n", "<p", "<Plug>(YankyPutIndentAfterShiftLeft)")
-key("n", ">P", "<Plug>(YankyPutIndentBeforeShiftRight)")
-key("n", "<P", "<Plug>(YankyPutIndentBeforeShiftLeft)")
-
-key("n", "=p", "<Plug>(YankyPutAfterFilter)")
-key("n", "=P", "<Plug>(YankyPutBeforeFilter)")
-
-key({ "n", "i" }, "zp", "<cmd>Telescope yank_history<cr>")
-
 -- copilot-chat
 key("n", "<leader>cz", function()
   local input = vim.fn.input(" Nextjs 14 App router Expert ")
@@ -95,6 +100,7 @@ key("n", "<leader>cz", function()
 end)
 key("n", "<leader>as", "<CMD>CopilotChatStop<CR>")
 key("n", "<leader>ag", "<CMD>CopilotChatCommitStaged<CR>")
+key("n", "<leader>af", cmd("CopilotChatFixDiagnostic"))
 
 -- oil
 key("n", "-", "<CMD>Oil --float<CR>")
@@ -112,3 +118,16 @@ key("n", "cn", "<CMD>AerialToggle<CR>")
 
 -- IconPicker
 key({ "n", "i" }, "zc", "<CMD>IconPickerInsert<CR>")
+
+-- Leetcode
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "javascript",
+  callback = function()
+    key("n", leader("r"), cmd("Leet run"))
+    key("n", leader("s"), cmd("Leet submit"))
+    key("n", leader("c"), cmd("Leet console"))
+  end,
+})
+
+-- arena.nvim
+key("n", "<leader><Tab>", "<CMD>ArenaToggle<CR>")

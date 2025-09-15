@@ -23,7 +23,7 @@ require("tokyonight").setup({
     -- • reverse: boolean
     -- • nocombine: boolean
     comments = { italic = true },
-    keywords = { underdouble = true },
+    keywords = {},
     functions = { bold = true },
     variables = {},
     -- Background styles. Can be "dark", "transparent" or "normal"
